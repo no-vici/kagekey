@@ -1,0 +1,192 @@
+\setuppapersize[A4]
+\setuplayout[
+  location=middle,
+  width=middle,
+  height=middle,
+  topspace=0.95cm,
+  bottomspace=1.5cm,
+  header=0.6cm,
+  headerdistance=1.0cm
+]
+
+\setupbodyfont[pagella, 11pt]
+\setuphead[section][style=\bfa]
+\setuphead[title][align=middle]
+\setupitemize[each][indentnext=no]
+
+\setupinteraction[
+  state=start,
+  title={Kagekey Manual},
+  subtitle={Zero-bloat, predictive inline autosuggestions for Zsh (Version 0.1.0)},
+  author={Kagekey Contributors},
+  subject={User manual and keyboard shortcut reference for Kagekey},
+  keyword={Kagekey, Rust, Zsh, autosuggestions, fuzzy, frecency, keyboard shortcuts, manual},
+]
+
+\placebookmarks[section,subsection]
+\setupinteractionscreen[option=bookmark]
+
+\usemodule[tikz]
+\usetikzlibrary[backgrounds,calc]
+
+\def\keystroke#1{%
+  \starttikzpicture[baseline=(key.base), very thin, line cap=round, black, rounded corners=0pt]%
+    \node [draw, fill=white, fill opacity=1, rectangle, rounded corners=2pt, inner sep=1pt, minimum width=1.2em, font=\ss\tfx] (key) {#1\strut};
+    \startscope[on background layer]
+      \draw [rounded corners=1pt, fill=white] ($ (key.north west) + (-2pt, 2pt) $) rectangle ($ (key.south east) + (2pt, -2pt) $);
+      \fill [gray!60] ($ (key.south west) + (2pt, 0.1pt) $) -- ($ (key.south west) + (-1pt, -2pt) $)
+                  -- ($ (key.south east) + (1pt, -2pt) $)  -- ($ (key.south east) + (-2pt, 0.1pt) $) -- cycle;
+      \fill [gray!60] ($ (key.south east) + (-0.1pt, 2pt) $) -- ($ (key.south east) + (2pt, -1pt) $)
+                  -- ($ (key.north east) + (2pt, 1pt) $)    -- ($ (key.north east) + (-0.1pt, -2pt) $) -- cycle;
+    \stopscope
+    \draw ($ (key.north west) + (0.1pt, -2pt) $) -- ($ (key.north west) + (-2pt, 1pt) $);
+    \draw ($ (key.north west) + (2pt, -0.1pt) $) -- ($ (key.north west) + (-1pt, 2pt) $);
+    \draw ($ (key.north east) + (-0.1pt, -2pt) $) -- ($ (key.north east) + (2pt, 1pt) $);
+    \draw ($ (key.north east) + (-2pt, -0.1pt) $) -- ($ (key.north east) + (1pt, 2pt) $);
+    \draw ($ (key.south west) + (0.1pt, 2pt) $) -- ($ (key.south west) + (-2pt, -1pt) $);
+    \draw ($ (key.south west) + (2pt, 0.1pt) $) -- ($ (key.south west) + (-1pt, -2pt) $);
+    \draw ($ (key.south east) + (-0.1pt, 2pt) $) -- ($ (key.south east) + (2pt, -1pt) $);
+    \draw ($ (key.south east) + (-2pt, 0.1pt) $) -- ($ (key.south east) + (-1pt, -2pt) $);
+  \stoptikzpicture%
+}
+
+\def\pagenum#1{%
+  \keystroke{#1}%
+}
+\setuppagenumbering[state=start, location={header,middle}, command=\pagenum]
+
+\startluacode
+  interfaces.definecommand("keycombo", {
+    arguments = { { "content", "string" } },
+    macro = function(spec)
+      local first = true
+      for part in string.gmatch(spec, "[^+]+") do
+        if part ~= "" then
+          if not first then context("+") end
+          context("\\keystroke{") context(part) context("}")
+          first = false
+        end
+      end
+    end,
+  })
+\stopluacode
+
+\starttext
+
+\startalignment[middle]
+  \title{Kagekey Manual}
+  \blank[small]
+  \midaligned{\externalfigure[../../assets/kagekey.svg][width=2.2cm]}
+  \blank[small]
+  \it{Zero-bloat, predictive inline autosuggestions for Zsh.\\ Version 0.1.0}
+\stopalignment
+
+\blank[big]
+
+\section{Overview}
+{\bf Kagekey} ({\it kage} = shadow) is a zero-bloat, pure Rust predictive
+inline autosuggestion engine for Zsh. It combines fast local command history
+storage with prefix matching, fuzzy subsequence matching, frecency scoring,
+directory awareness, and command sequence prediction — rendered as crisp
+inline ghost text directly in your Zsh prompt.
+
+Keycaps follow the Foliokey/Sioyek convention: \keystroke{Tab} means one key
+press, while \keycombo{Ctrl+N} means holding \keystroke{Ctrl} and pressing
+\keystroke{N}.
+
+\section{Installation \& Zsh Setup}
+
+\subsection{Build from Source}
+\starttyping
+cargo install --path .
+\stoptyping
+
+\subsection{Zsh Integration}
+\startitemize[n]
+  \item Import your existing Zsh history into Kagekey's local store:
+  \starttyping
+  kagekey import
+  \stoptyping
+  \item Add the initialization hook to \type{~/.zshrc}:
+  \starttyping
+  eval "$(kagekey init zsh)"
+  \stoptyping
+  \item Reload your shell with \type{exec zsh}.
+\stopitemize
+
+\section{Suggestion Engine}
+
+Kagekey ranks candidate commands from \type{~/.local/share/kagekey/history.tsv}
+using five combined signals:
+\startitemize
+  \item {\bf Prefix Matching}: Exact prefix matches receive the highest base score.
+  \item {\bf Fuzzy Subsequence Matching}: Typing \type{gco} matches \type{git checkout -b feat}, favoring consecutive characters and word boundaries.
+  \item {\bf Frecency Scoring}: Combines execution frequency with exponential time decay.
+  \item {\bf Directory Awareness}: Commands previously executed in the current working directory receive a ranking boost.
+  \item {\bf Sequence Prediction}: Learns command pairs (e.g., \type{make test} following \type{make build}) and boosts likely next commands.
+\stopitemize
+
+\section{Keyboard Shortcuts}
+
+Kagekey preserves \keystroke{Tab} for native Zsh completion and provides
+dedicated ZLE bindings for inline suggestions:
+
+\startitemize
+  \item \keystroke{$\rightarrow$} or \keystroke{End} — Accept the full inline suggestion when the cursor is at the end of the line.
+  \item \keycombo{Alt+$\rightarrow$} or \keycombo{Ctrl+$\rightarrow$} (\type{forward-word}) — Partially accept the next word of the suggestion.
+  \item \keycombo{Ctrl+N} or \keycombo{Alt+Tab} — Cycle through ranked alternative suggestions.
+  \item \keycombo{Ctrl+X} — Delete the currently suggested command from history and cycle to the next alternative.
+  \item \keystroke{Tab} — Native Zsh completion (untouched).
+  \item \keystroke{Enter} / \keycombo{Ctrl+C} / \keystroke{Esc} — Clear the active ghost-text suggestion.
+\stopitemize
+
+\section{CLI Reference}
+
+\startitemize
+  \item \type{kagekey init zsh} — Print the Zsh ZLE integration script.
+  \item \type{kagekey suggest [--cwd DIR] [--prev CMD] [--limit N] -- BUF} — Return ranked suggestions for \type{BUF}.
+  \item \type{kagekey record [--cwd DIR] [--prev CMD] -- CMD} — Record an executed command.
+  \item \type{kagekey import [--file PATH]} — Import new history entries from \type{$HISTFILE}\\ or \type{~/.zsh_history} (deduplicated by timestamp).
+  \item \type{kagekey prune [--keep N]} — Keep only the most recent \type{N} entries (default: 10000).
+  \item \type{kagekey delete [--] CMD} — Remove all occurrences of \type{CMD} from history.
+  \item \type{kagekey stats} — Display local history store size, unique commands, and top 5 commands.
+\stopitemize
+
+\section{Configuration}
+
+Set these environment variables in \type{~/.zshrc}:
+
+\startitemize
+  \item \type{KAGEKEY_HIGHLIGHT_STYLE} (default: \type{fg=8}) — Zsh \type{zle_highlight} (\type{suffix:}) style for ghost text.
+  \item \type{KAGEKEY_BUFFER_MAX_SIZE} (default: \type{256}) — Disable suggestions when the command buffer exceeds this length.
+  \item \type{KAGEKEY_FUZZY_PREFIX} (default: \type{"  → "}) — Separator shown before fuzzy-matched suggestions.
+  \item \type{KAGEKEY_IGNORE_FAILED} (default: \type{1}) — Skip recording commands with non-zero exit status (\type{0} to record all).
+  \item \type{KAGEKEY_HISTORY_LIMIT} (default: unset) — Automatically prune \type{history.tsv} to this many recent entries when exceeded.
+  \item \type{HIST_IGNORE_SPACE} \& \type{HISTORY_IGNORE} — Respected automatically; matching commands are not recorded.
+\stopitemize
+
+\subsection{Example (\type{~/.zshrc})}
+\starttyping
+eval "$(kagekey init zsh)"
+
+export KAGEKEY_HIGHLIGHT_STYLE="fg=#828699"
+export KAGEKEY_BUFFER_MAX_SIZE=256
+export KAGEKEY_FUZZY_PREFIX="  » "
+export KAGEKEY_IGNORE_FAILED=1
+export KAGEKEY_HISTORY_LIMIT=10000
+\stoptyping
+
+\section{Quick Reference}
+
+\starttabulate[|l|l|]
+  \NC {\bf Keybinding} \NC {\bf Action} \NC\NR
+  \HL
+  \NC \keystroke{$\rightarrow$} / \keystroke{End} \NC Accept full inline suggestion \NC\NR
+  \NC \keycombo{Alt+$\rightarrow$} / \keycombo{Ctrl+$\rightarrow$} \NC Partially accept next word \NC\NR
+  \NC \keycombo{Ctrl+N} / \keycombo{Alt+Tab} \NC Cycle through ranked alternatives \NC\NR
+  \NC \keycombo{Ctrl+X} \NC Delete active suggestion from history \NC\NR
+  \NC \keystroke{Enter} / \keycombo{Ctrl+C} / \keystroke{Esc} \NC Clear active ghost-text suggestion \NC\NR
+  \NC \keystroke{Tab} \NC Native Zsh completion (untouched) \NC\NR
+\stoptabulate
+
+\stoptext

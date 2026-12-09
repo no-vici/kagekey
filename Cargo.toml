@@ -1,0 +1,14 @@
+[package]
+name = "kagekey"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-bloat, predictive inline autosuggestions for Zsh"
+license = "GPL-3.0"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

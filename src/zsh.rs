@@ -213,6 +213,12 @@ _kagekey_bind_widgets() {
     zle -N accept-line _kagekey_accept_line
     zle -N send-break _kagekey_clear_widget
     zle -N vi-cmd-mode _kagekey_clear_widget
+    zle -N up-line-or-history _kagekey_clear_widget
+    zle -N down-line-or-history _kagekey_clear_widget
+    zle -N up-line-or-beginning-search _kagekey_clear_widget
+    zle -N down-line-or-beginning-search _kagekey_clear_widget
+    zle -N history-beginning-search-backward _kagekey_clear_widget
+    zle -N history-beginning-search-forward _kagekey_clear_widget
     zle -N bracketed-paste _kagekey_bracketed_paste
     zle -N _kagekey_cycle_next
     zle -N _kagekey_delete_suggestion

@@ -166,6 +166,12 @@ _kagekey_clear_widget() {
     zle .$WIDGET
 }
 
+_kagekey_bracketed_paste() {
+    _kagekey_clear
+    zle .bracketed-paste
+    _kagekey_fetch
+}
+
 _kagekey_preexec() {
     local cmd="$1"
     if [[ -o histignorespace ]] && [[ "$cmd" == " "* ]]; then
@@ -207,6 +213,7 @@ _kagekey_bind_widgets() {
     zle -N accept-line _kagekey_accept_line
     zle -N send-break _kagekey_clear_widget
     zle -N vi-cmd-mode _kagekey_clear_widget
+    zle -N bracketed-paste _kagekey_bracketed_paste
     zle -N _kagekey_cycle_next
     zle -N _kagekey_delete_suggestion
 

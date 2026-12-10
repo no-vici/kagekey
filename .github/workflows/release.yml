@@ -1,0 +1,45 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  macos-universal:
+    name: Build macOS Universal DMG
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Build universal binary
+        run: |
+          cargo build --release --target aarch64-apple-darwin
+          cargo build --release --target x86_64-apple-darwin
+          mkdir -p dist/dmg
+          lipo -create \
+            target/aarch64-apple-darwin/release/kagekey \
+            target/x86_64-apple-darwin/release/kagekey \
+            -output dist/dmg/kagekey
+
+      - name: Create DMG
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          DMG_NAME="kagekey-${VERSION}-universal-apple-darwin.dmg"
+          hdiutil create -volname "kagekey" -srcfolder dist/dmg -ov -format UDZO "$DMG_NAME"
+          shasum -a 256 "$DMG_NAME" > "${DMG_NAME}.sha256"
+
+      - name: Upload to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            kagekey-*-universal-apple-darwin.dmg
+            kagekey-*-universal-apple-darwin.dmg.sha256

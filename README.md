@@ -25,6 +25,22 @@
 
 ## Installation
 
+### macOS (Homebrew)
+
+Using the Homebrew Formula (builds from source):
+
+```sh
+brew tap no-vici/kagekey https://github.com/no-vici/kagekey
+brew install kagekey
+```
+
+Or using the Homebrew Cask (pre-built universal macOS binary `.dmg`):
+
+```sh
+brew tap no-vici/kagekey https://github.com/no-vici/kagekey
+brew install --cask kagekey
+```
+
 ### From Source (Cargo)
 
 ```sh

@@ -43,3 +43,22 @@ jobs:
           files: |
             kagekey-*-universal-apple-darwin.dmg
             kagekey-*-universal-apple-darwin.dmg.sha256
+
+      - name: Update Cask version and sha256
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          DMG_NAME="kagekey-${VERSION}-universal-apple-darwin.dmg"
+          DMG_SHA256=$(awk '{print $1}' "${DMG_NAME}.sha256")
+
+          git fetch origin main
+          git checkout main
+          sed -i '' "s/^  version \".*\"/  version \"${VERSION}\"/" Casks/kagekey.rb
+          sed -i '' "s/^  sha256 \".*\"/  sha256 \"${DMG_SHA256}\"/" Casks/kagekey.rb
+
+          if ! git diff --quiet Casks/kagekey.rb; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add Casks/kagekey.rb
+            git commit -m "chore(cask): update kagekey to v${VERSION} [skip ci]"
+            git push origin main
+          fi

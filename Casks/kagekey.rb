@@ -1,6 +1,6 @@
 cask "kagekey" do
   version "0.1.0"
-  sha256 "c83f09b3aa7bcecad4fbef8aa65b3da8a33e30042d4f9198f3d7fa16d29d88da"
+  sha256 "ab3d2eba55e00a9e9cb2827f9fa126b89971369c1c3faf9009adf2d9669d2c10"
 
   url "https://github.com/no-vici/kagekey/releases/download/v#{version}/kagekey-#{version}-universal-apple-darwin.dmg"
   name "kagekey"

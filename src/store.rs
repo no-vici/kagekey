@@ -218,7 +218,7 @@ pub fn import_zsh_history(hist_path: &Path, store_path: &Path) -> std::io::Resul
     if !pending_cmd.is_empty() {
         let cmd = pending_cmd.trim().to_string();
         let ts = pending_ts.unwrap_or_else(now_secs);
-        if !cmd.is_empty() {
+        if !cmd.is_empty() && ts > max_ts {
             writeln!(
                 writer,
                 "{}\t\t{}\t{}",

@@ -44,6 +44,7 @@ _kagekey_render() {
     fi
 
     POSTDISPLAY="$suffix"
+    _KAGEKEY_LAST_BUFFER="$BUFFER"
     if [[ -n "$POSTDISPLAY" ]]; then
         local start=$#BUFFER
         local end=$(( start + $#POSTDISPLAY ))
@@ -229,6 +230,10 @@ _kagekey_bind_widgets() {
 }
 
 _kagekey_reapply_highlight() {
+    if [[ -n "$POSTDISPLAY" ]] && [[ "$BUFFER" != "${_KAGEKEY_LAST_BUFFER:-}" ]]; then
+        _kagekey_clear
+        return
+    fi
     if [[ -n "$_KAGEKEY_HIGHLIGHT_TAG" ]] && [[ -n "$POSTDISPLAY" ]]; then
         region_highlight=("${(@)region_highlight:#$_KAGEKEY_HIGHLIGHT_TAG}" "$_KAGEKEY_HIGHLIGHT_TAG")
     fi

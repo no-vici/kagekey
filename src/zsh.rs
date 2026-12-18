@@ -213,14 +213,16 @@ _kagekey_bind_widgets() {
     zle -N vi-forward-word _kagekey_partial_accept
     zle -N accept-line _kagekey_accept_line
     zle -N send-break _kagekey_clear_widget
-    zle -N vi-cmd-mode _kagekey_clear_widget
+    if (( ! $+functions[zvm_init] )); then
+        zle -N vi-cmd-mode _kagekey_clear_widget
+    fi
     zle -N bracketed-paste _kagekey_bracketed_paste
     zle -N _kagekey_cycle_next
     zle -N _kagekey_delete_suggestion
 
     bindkey '^N' _kagekey_cycle_next
     bindkey '\e\t' _kagekey_cycle_next
-    bindkey '^X' _kagekey_delete_suggestion
+    bindkey "${KAGEKEY_DELETE_KEY:-^X^D}" _kagekey_delete_suggestion
 }
 
 _kagekey_reapply_highlight() {

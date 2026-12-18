@@ -244,7 +244,7 @@ pub fn prune_history(store_path: &Path, keep: usize) -> std::io::Result<(usize, 
     if let Some(parent) = store_path.parent() {
         fs::create_dir_all(parent)?;
     }
-    let tmp = store_path.with_extension("tsv.tmp");
+    let tmp = store_path.with_extension(format!("tsv.tmp.{}", std::process::id()));
     {
         let file = File::create(&tmp)?;
         let mut writer = BufWriter::new(file);
@@ -272,7 +272,7 @@ pub fn delete_command(store_path: &Path, target: &str) -> std::io::Result<usize>
     if removed == 0 {
         return Ok(0);
     }
-    let tmp = store_path.with_extension("tsv.tmp");
+    let tmp = store_path.with_extension(format!("tsv.tmp.{}", std::process::id()));
     {
         let file = File::create(&tmp)?;
         let mut writer = BufWriter::new(file);

@@ -151,15 +151,15 @@ fn cmd_record(args: &[String]) {
         eprintln!("kagekey record error: {e}");
         process::exit(1);
     }
-    if let Ok(limit_str) = env::var("KAGEKEY_HISTORY_LIMIT") {
-        if let Ok(limit) = limit_str.parse::<usize>() {
-            if limit > 0 {
-                let path = default_store_path();
-                if let Ok(entries) = load_entries(&path) {
-                    if entries.len() > limit + (limit / 10).max(1) {
-                        let _ = prune_history(&path, limit);
-                    }
-                }
+    let limit = env::var("KAGEKEY_HISTORY_LIMIT")
+        .ok()
+        .and_then(|s| s.parse::<usize>().ok())
+        .unwrap_or(10_000);
+    if limit > 0 {
+        let path = default_store_path();
+        if let Ok(entries) = load_entries(&path) {
+            if entries.len() > limit + (limit / 10).max(1) {
+                let _ = prune_history(&path, limit);
             }
         }
     }

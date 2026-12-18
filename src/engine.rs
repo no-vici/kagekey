@@ -27,7 +27,11 @@ fn fuzzy_match_score(query: &str, target: &str) -> Option<f64> {
     } else {
         query.chars().collect()
     };
-    let t_chars: Vec<char> = target.chars().collect();
+    let t_chars: Vec<char> = if smart_case_insensitive {
+        target.chars().flat_map(|c| c.to_lowercase()).collect()
+    } else {
+        target.chars().collect()
+    };
     if q_chars.len() > t_chars.len() {
         return None;
     }
@@ -38,12 +42,7 @@ fn fuzzy_match_score(query: &str, target: &str) -> Option<f64> {
     let mut prev_matched = false;
 
     for (ti, &tc) in t_chars.iter().enumerate() {
-        let tc_cmp = if smart_case_insensitive {
-            tc.to_lowercase().next().unwrap_or(tc)
-        } else {
-            tc
-        };
-        if qi < q_chars.len() && tc_cmp == q_chars[qi] {
+        if qi < q_chars.len() && tc == q_chars[qi] {
             if prev_matched {
                 consecutive += 1;
                 bonus += 4.0 * (consecutive as f64);
@@ -62,7 +61,7 @@ fn fuzzy_match_score(query: &str, target: &str) -> Option<f64> {
 
     if qi == q_chars.len() {
         // Prefer shorter targets for the same query
-        let len_penalty = (t_chars.len() - q_chars.len()) as f64 * 0.1;
+        let len_penalty = t_chars.len().saturating_sub(q_chars.len()) as f64 * 0.1;
         Some((bonus - len_penalty).max(1.0))
     } else {
         None

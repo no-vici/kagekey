@@ -1,8 +1,8 @@
 class Kagekey < Formula
   desc "Zero-bloat, predictive inline autosuggestions for Zsh"
   homepage "https://github.com/no-vici/kagekey"
-  url "https://github.com/no-vici/kagekey/archive/refs/tags/v0.1.0.tar.gz"
-  sha256 "94e940ba89262d2eccd425c8612462d31d42ad8b75888ed5310566c6c15a3ee8"
+  url "https://github.com/no-vici/kagekey/archive/refs/tags/v0.1.1.tar.gz"
+  sha256 "a1e83ffcdcd6dd6971e5a7067c806d155fba448abe0caccbd5e52fa386d08015"
   license "GPL-3.0-only"
   head "https://github.com/no-vici/kagekey.git", branch: "main"
 

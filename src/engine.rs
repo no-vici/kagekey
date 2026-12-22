@@ -68,6 +68,8 @@ fn fuzzy_match_score(query: &str, target: &str) -> Option<f64> {
     }
 }
 
+const MAX_SUGGEST_LEN: usize = 120;
+
 pub fn suggest(
     entries: &[HistoryEntry],
     buffer: &str,
@@ -99,7 +101,11 @@ pub fn suggest(
     let mut ranked: Vec<Suggestion> = Vec::new();
 
     for (cmd, st) in stats_map {
-        if cmd == buffer {
+        if cmd == buffer
+            || cmd.contains('\n')
+            || cmd.contains('\r')
+            || cmd.chars().count() > MAX_SUGGEST_LEN
+        {
             continue;
         }
 

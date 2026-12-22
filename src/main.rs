@@ -26,6 +26,7 @@ COMMANDS:
     prune   [--keep <N>]          Keep only the most recent N entries (default: 10000)
     delete  [--] <CMD>            Remove all occurrences of CMD from history
     stats                         Show local history statistics
+    doctor                        Diagnose local setup and history store
     help                          Show this help message
     version                       Show version",
         env!("CARGO_PKG_VERSION")
@@ -56,6 +57,7 @@ fn main() {
         "prune" => cmd_prune(&args[1..]),
         "delete" | "clean" => cmd_delete(&args[1..]),
         "stats" => cmd_stats(),
+        "doctor" => cmd_doctor(),
         other => {
             eprintln!("Unknown command: {other}");
             process::exit(1);
@@ -141,6 +143,11 @@ fn cmd_record(args: &[String]) {
         i += 1;
     }
 
+    // ignorespace: skip recording commands starting with a space (may contain secrets)
+    if cmd.starts_with(' ') || cmd.trim().is_empty() {
+        return;
+    }
+
     let entry = HistoryEntry {
         timestamp: now_secs(),
         cwd,
@@ -163,6 +170,30 @@ fn cmd_record(args: &[String]) {
             }
         }
     }
+}
+
+fn cmd_doctor() {
+    let store = default_store_path();
+    let exe = env::current_exe()
+        .map(|p| p.display().to_string())
+        .unwrap_or_else(|_| "unknown".to_string());
+    let limit = env::var("KAGEKEY_HISTORY_LIMIT").unwrap_or_else(|_| "10000 (default)".to_string());
+    let delete_key = env::var("KAGEKEY_DELETE_KEY").unwrap_or_else(|_| "^X^D (default)".to_string());
+
+    println!("kagekey {} doctor", env!("CARGO_PKG_VERSION"));
+    println!("  binary:      {exe}");
+    println!("  store:       {}", store.display());
+    if store.exists() {
+        match load_entries(&store) {
+            Ok(entries) => println!("  entries:     {} (readable)", entries.len()),
+            Err(e) => println!("  entries:     ERROR reading store: {e}"),
+        }
+    } else {
+        println!("  entries:     store not created yet (run `kagekey import` or execute a command)");
+    }
+    println!("  limit:       {limit}");
+    println!("  delete_key:  {delete_key}");
+    println!("  shell hint:  eval \"$(kagekey init zsh)\" in ~/.zshrc");
 }
 
 fn cmd_import(args: &[String]) {
